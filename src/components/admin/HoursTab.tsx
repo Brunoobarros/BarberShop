@@ -2,6 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { WorkingConfig, Barber, BlockedSlot } from '../../types';
 import LucideIcon from '../LucideIcon';
 
+const SHIFT_HOUR_OPTIONS = Array.from({ length: 48 }, (_, i) => {
+  const h = Math.floor(i / 2);
+  const m = i % 2 === 0 ? '00' : '30';
+  return `${h.toString().padStart(2, '0')}:${m}`;
+});
+
 interface HoursTabProps {
   workingConfig: WorkingConfig;
   onUpdateConfig: (updated: WorkingConfig) => void;
@@ -140,6 +146,16 @@ export default function HoursTab({
       return;
     }
 
+    const timeToMinutes = (timeStr: string) => {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    };
+
+    if (timeToMinutes(startHour) >= timeToMinutes(endHour)) {
+      showToast('Horários Inválidos', 'O horário de início do turno deve ser anterior ao horário de término.', 'alert');
+      return;
+    }
+
     onUpdateConfig({
       startHour,
       endHour,
@@ -188,11 +204,11 @@ export default function HoursTab({
                 isLightTheme ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-white'
               }`}
             >
-              <option value="06:00">06:00</option>
-              <option value="07:00">07:00</option>
-              <option value="08:00">08:00</option>
-              <option value="09:00">09:00</option>
-              <option value="10:00">10:00</option>
+              {SHIFT_HOUR_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -206,12 +222,11 @@ export default function HoursTab({
                 isLightTheme ? 'bg-slate-50 border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-white'
               }`}
             >
-              <option value="17:00">17:00</option>
-              <option value="18:00">18:00</option>
-              <option value="19:00">19:00</option>
-              <option value="20:00">20:00</option>
-              <option value="21:00">21:00</option>
-              <option value="22:00">22:00</option>
+              {SHIFT_HOUR_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
             </select>
           </div>
         </div>

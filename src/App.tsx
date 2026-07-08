@@ -136,6 +136,18 @@ export default function App() {
     return `${yStr}-${mStr}-${dStr}`;
   }); // Dynamic today's date anchor
   const [toasts, setToasts] = useState<Toast[]>([]);
+
+  // --- FLOATING TOASTS TRIGGER ---
+  const showToast = useCallback((title: string, message: string, type: 'success' | 'alert' | 'info' | 'reminder') => {
+    const id = 'toast-' + Math.random().toString(36).substr(2, 9);
+    setToasts((prev) => [...prev, { id, title, message, type }]);
+
+    // Auto remove toast
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
+  }, []);
+
   const [nativePermission, setNativePermission] = useState<boolean | null>(null);
   const [isInstallOpen, setIsInstallOpen] = useState<boolean>(false);
   const [isAdminAuthOpen, setIsAdminAuthOpen] = useState<boolean>(false);
@@ -430,7 +442,10 @@ export default function App() {
       setDoc(doc(db, 'configs', 'settings'), { shopName: newShopName }, { merge: true })
         .catch((err) => {
           console.error("Firestore write shopName error:", err);
-          if (err.code === 'permission-denied') setFirebasePermissionError(true);
+          if (err.code === 'permission-denied') {
+            setFirebasePermissionError(true);
+            showToast('Erro no Firebase', 'Sem permissão para alterar o nome da barbearia.', 'alert');
+          }
         });
     }
   };
@@ -441,7 +456,10 @@ export default function App() {
       setDoc(doc(db, 'configs', 'settings'), { workingConfig: newConfig }, { merge: true })
         .catch((err) => {
           console.error("Firestore write config error:", err);
-          if (err.code === 'permission-denied') setFirebasePermissionError(true);
+          if (err.code === 'permission-denied') {
+            setFirebasePermissionError(true);
+            showToast('Erro no Firebase', 'Sem permissão para alterar as configurações de horário.', 'alert');
+          }
         });
     }
   };
@@ -453,7 +471,10 @@ export default function App() {
         setDoc(doc(db!, 'blockedSlots', slot.id), slot)
           .catch((err) => {
             console.error("Firestore write blocked slot error:", err);
-            if (err.code === 'permission-denied') setFirebasePermissionError(true);
+            if (err.code === 'permission-denied') {
+              setFirebasePermissionError(true);
+              showToast('Erro no Firebase', 'Sem permissão para bloquear o horário.', 'alert');
+            }
           });
       });
       // Delete removed blocked slots
@@ -462,7 +483,10 @@ export default function App() {
           deleteDoc(doc(db!, 'blockedSlots', s.id))
             .catch((err) => {
               console.error("Firestore delete blocked slot error:", err);
-              if (err.code === 'permission-denied') setFirebasePermissionError(true);
+              if (err.code === 'permission-denied') {
+                setFirebasePermissionError(true);
+                showToast('Erro no Firebase', 'Sem permissão para liberar o horário.', 'alert');
+              }
             });
         }
       });
@@ -477,7 +501,10 @@ export default function App() {
         setDoc(doc(db!, 'barbers', barber.id), barber)
           .catch((err) => {
             console.error("Firestore write barber error:", err);
-            if (err.code === 'permission-denied') setFirebasePermissionError(true);
+            if (err.code === 'permission-denied') {
+              setFirebasePermissionError(true);
+              showToast('Erro no Firebase', 'Sem permissão para salvar os dados do barbeiro.', 'alert');
+            }
           });
       });
       // Remove any barber from Firestore that is deleted locally
@@ -486,7 +513,10 @@ export default function App() {
           deleteDoc(doc(db!, 'barbers', b.id))
             .catch((err) => {
               console.error("Firestore delete barber error:", err);
-              if (err.code === 'permission-denied') setFirebasePermissionError(true);
+              if (err.code === 'permission-denied') {
+                setFirebasePermissionError(true);
+                showToast('Erro no Firebase', 'Sem permissão para remover o barbeiro.', 'alert');
+              }
             });
         }
       });
@@ -500,7 +530,10 @@ export default function App() {
         setDoc(doc(db!, 'services', service.id), service)
           .catch((err) => {
             console.error("Firestore write service error:", err);
-            if (err.code === 'permission-denied') setFirebasePermissionError(true);
+            if (err.code === 'permission-denied') {
+              setFirebasePermissionError(true);
+              showToast('Erro no Firebase', 'Sem permissão para salvar o serviço.', 'alert');
+            }
           });
       });
       // Delete removed services
@@ -509,23 +542,17 @@ export default function App() {
           deleteDoc(doc(db!, 'services', s.id))
             .catch((err) => {
               console.error("Firestore delete service error:", err);
-              if (err.code === 'permission-denied') setFirebasePermissionError(true);
+              if (err.code === 'permission-denied') {
+                setFirebasePermissionError(true);
+                showToast('Erro no Firebase', 'Sem permissão para remover o serviço.', 'alert');
+              }
             });
         }
       });
     }
   };
 
-  // --- FLOATING TOASTS TRIGGER ---
-  const showToast = useCallback((title: string, message: string, type: 'success' | 'alert' | 'info' | 'reminder') => {
-    const id = 'toast-' + Math.random().toString(36).substr(2, 9);
-    setToasts((prev) => [...prev, { id, title, message, type }]);
 
-    // Auto remove toast
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4500);
-  }, []);
 
   const handleRequestNativePermission = () => {
     if (!window.Notification) {

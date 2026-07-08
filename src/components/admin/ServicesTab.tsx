@@ -92,7 +92,7 @@ export default function ServicesTab({
       duration: Number(newServiceDuration) || 30,
       description: newServiceDesc.trim() || 'Sem descrição fornecida.',
       icon: newServiceIcon,
-      image: newServiceImage || undefined,
+      image: newServiceImage || '',
     };
 
     onUpdateServices([...services, newService]);
@@ -130,7 +130,7 @@ export default function ServicesTab({
           duration: Number(editServiceDuration) || 30,
           description: editServiceDesc.trim() || 'Sem descrição fornecida.',
           icon: editServiceIcon,
-          image: editServiceImage || undefined,
+          image: editServiceImage || '',
         };
       }
       return s;
